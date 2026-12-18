@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Studio | AKIRA</title>
+<style>
+:root {
+  --bg:#090914;
+  --panel:#121225;
+  --panel2:#191930;
+  --purple:#9865ff;
+  --text:#f5f1ff;
+  --muted:#9b96b5;
+  --border:#292642;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:flex}
+.sidebar{
+  width:245px;background:#0e0e1c;border-right:1px solid var(--border);
+  padding:24px 16px;display:flex;flex-direction:column;gap:24px;
+}
+.brand{font-size:22px;font-weight:900;letter-spacing:1px}
+.brand span{color:var(--purple)}
+.small{font-size:12px;color:var(--muted);margin-top:5px}
+.section-label{
+  color:var(--muted);font-size:10px;font-weight:bold;
+  letter-spacing:2px;margin:8px 10px;
+}
+.nav{display:grid;gap:7px}
+.nav button{
+  text-align:left;border:0;background:transparent;color:#bcb7d1;
+  padding:12px;border-radius:10px;font-size:14px;
+}
+.nav button:hover,.nav button.active{
+  background:#27203f;color:white;
+}
+.profile{
+  margin-top:auto;background:var(--panel);border:1px solid var(--border);
+  border-radius:13px;padding:13px;
+}
+.avatar{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,#9d5cff,#34205e);
+  display:grid;place-items:center;font-weight:bold;
+}
+.main{flex:1;min-width:0;padding:25px 30px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.status{color:#8ee6b0;font-size:12px}
+.hero{
+  margin-top:30px;padding:30px;border-radius:19px;
+  background:linear-gradient(115deg,#21153c,#111126 65%,#251448);
+  border:1px solid #453065;
+}
+.eyebrow{color:#c3a5ff;font-size:11px;letter-spacing:2px}
+h1{font-size:clamp(27px,5vw,43px);margin:12px 0}
+.hero p{color:#c2bad7;line-height:1.7;max-width:620px}
+.primary{
+  background:linear-gradient(110deg,#9d64ff,#7043df);
+  border:0;border-radius:9px;padding:12px 18px;color:white;font-weight:bold;
+}
+.secondary{
+  background:#211c35;border:1px solid #41365f;color:white;
+  padding:11px 16px;border-radius:9px;
+}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.heading{font-size:18px;margin:30px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:18px;min-width:0;
+}
+.card .emoji{font-size:25px}
+.card h3{font-size:15px;margin:13px 0 7px}
+.card p{font-size:12px;color:var(--muted);line-height:1.6;margin:0}
+.card button{
+  margin-top:15px;background:transparent;border:0;
+  color:#c7aaff;padding:0;font-size:12px;
+}
+.workspace{display:none;margin-top:28px}
+.workspace.show{display:block}
+.chat{
+  margin-top:20px;background:var(--panel);
+  border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;max-width:850px;
+}
+.chat-head{padding:16px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center}
+.chat-body{padding:18px;min-height:240px;max-height:430px;overflow:auto}
+.message{padding:12px 14px;border-radius:12px;margin-bottom:12px;line-height:1.6;font-size:14px;max-width:90%}
+.akira{background:#211a36;border:1px solid #443261}
+.user{background:#32205b;margin-left:auto}
+.chat-input{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border)}
+.chat-input input{
+  flex:1;min-width:0;background:#0c0c19;border:1px solid var(--border);
+  border-radius:9px;padding:13px;color:white;outline:none;
+}
+.modebar{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.modebar button{font-size:12px}
+.modebar button.selected{background:#50318a;border-color:#9865ff}
+.field{
+  display:block;width:100%;padding:13px;background:#0c0c19;
+  border:1px solid var(--border);border-radius:9px;color:white;margin:12px 0;
+}
+.mobile-menu{display:none}
+@media(max-width:850px){
+ .sidebar{width:195px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .main{padding:20px}
+}
+@media(max-width:600px){
+ .app{display:block}
+ .sidebar{
+  width:100%;padding:14px;display:block;border-right:0;
+  border-bottom:1px solid var(--border)
+ }
+ .sidebar .brand{display:inline-block}
+ .sidebar .small,.sidebar .profile,.section-label{display:none}
+ .nav{display:flex;overflow-x:auto;margin-top:13px}
+ .nav button{white-space:nowrap;font-size:12px;padding:9px}
+ .main{padding:17px}
+ .hero{padding:22px}
+ .grid{grid-template-columns:1fr 1fr;gap:9px}
+ .card{padding:13px}
+ .card p{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div>
+    <div class="brand">ANIME <span>STUDIO</span></div>
+    <div class="small">YOUR PERSONAL ANIME PRODUCTION HOUSE</div>
+  </div>
+  <div>
+    <div class="section-label">MAIN STUDIO</div>
+    <nav class="nav">
+      <button class="active" onclick="openPage('home',this)">⌂ Home</button>
+      <button onclick="openPage('director',this)">✦ AKIRA Director</button>
+      <button onclick="openPage('story',this)">▤ Story Lab</button>
+      <button onclick="openPage('character',this)">♙ Character Lab</button>
+      <button onclick="openPage('animation',this)">▶ Animation Lab</button>
+      <button onclick="openPage('audio',this)">♫ Voice & Sound</button>
+      <button onclick="openPage('projects',this)">▣ My Projects</button>
+    </nav>
+  </div>
+  <div class="profile">
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="avatar">A</div>
+      <div><b>AKIRA</b><div class="small">AI Director interface</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div><b id="pageTitle">Studio Overview</b><div class="small">Your creative universe starts here.</div></div>
+    <div class="status">● Studio ready</div>
+  </div>
+
+  <section id="home" class="workspace show">
+    <div class="hero">
+      <div class="eyebrow">YOUR AI ANIME PRODUCTION PARTNER</div>
+      <h1>Welcome to Anime Studio.</h1>
+      <p>Meet AKIRA, your personal anime director, creative partner and teacher. Imagine your anime. AKIRA helps you bring it to life.</p>
+      <div class="actions">
+        <button class="primary" onclick="openPage('director')">Talk to AKIRA ✦</button>
+        <button class="secondary" onclick="newProject()">＋ New anime project</button>
+      </div>
+    </div>
+    <h2 class="heading">Production departments</h2>
+    <div class="grid">
+      <div class="card"><div class="emoji">✦</div><h3>AI Director</h3><p>Discuss ideas, plan productions and receive creative guidance.</p><button onclick="openPage('director')">Open department →</button></div>
+      <div class="card"><div class="emoji">📖</div><h3>Story Lab</h3><p>Develop plots, scripts, dialogue and complete episodes.</p><button onclick="openPage('story')">Open department →</button></div>
+      <div class="card"><div class="emoji">🎭</div><h3>Character Lab</h3><p>Design characters, appearances, personalities and powers.</p><button onclick="openPage('character')">Open department →</button></div>
+      <div class="card"><div class="emoji">🎬</div><h3>Animation Lab</h3><p>Plan scenes, frames, movement and animation production.</p><button onclick="openPage('animation')">Open department →</button></div>
+      <div class="card"><div class="emoji">🎧</div><h3>Voice & Sound</h3><p>Plan character voices, music and sound effects.</p><button onclick="openPage('audio')">Open department →</button></div>
+      <div class="card"><div class="emoji">📁</div><h3>My Projects</h3><p>Organize your anime projects and production work.</p><button onclick="openPage('projects')">Open department →</button></div>
+    </div>
+  </section>
+
+  <section id="director" class="workspace">
+    <div class="hero">
+      <div class="eyebrow">CHIEF AI DIRECTOR</div>
+      <h1>AKIRA KUROSAWA</h1>
+      <p>Your creative partner. Your anime teacher. Your production director.</p>
+    </div>
+    <div class="modebar">
+      <button class="secondary selected" onclick="setMode(this,'Creative Partner')">Creative Partner</button>
+      <button class="secondary" onclick="setMode(this,'Director')">Director</button>
+      <button class="secondary" onclick="setMode(this,'Teacher')">Teacher</button>
+    </div>
+    <div class="chat">
+      <div class="chat-head"><div class="avatar">A</div><div><b>AKIRA KUROSAWA</b><div class="small" id="modeText">Creative Partner mode</div></div></div>
+      <div class="chat-body" id="messages">
+        <div class="message akira">Welcome to our studio. I'm AKIRA, your anime production partner. Tell me what you want to create, or ask me to teach you. We'll develop your ideas together.</div>
+      </div>
+      <div class="chat-input">
+        <input id="chatInput" placeholder="Talk to AKIRA..." onkeydown="if(event.key==='Enter')sendMessage()">
+        <button class="primary" onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+    <p class="small">AI connection will be activated in a later development stage.</p>
+  </section>
+
+  <section id="story" class="workspace">
+    <h1>Story Lab</h1><p class="small">Develop your anime universe.</p>
+    <input class="field" id="storyName" placeholder="Anime title">
+    <textarea class="field" id="storyIdea" rows="5" placeholder="Describe your anime idea..."></textarea>
+    <button class="primary" onclick="saveNote('story')">Save story notes</button>
+  </section>
+
+  <section id="character" class="workspace">
+    <h1>Character Lab</h1><p class="small">Build memorable anime characters.</p>
+    <input class="field" id="characterName" placeholder="Character name">
+    <input class="field" id="characterAge" placeholder="Character age">
+    <textarea class="field" id="characterDetails" rows="5" placeholder="Appearance, personality, powers and abilities..."></textarea>
+    <button class="primary" onclick="saveNote('character')">Save character notes</button>
+  </section>
+
+  <section id="animation" class="workspace">
+    <h1>Animation Lab</h1>
+    <div class="card"><div class="emoji">🎞️</div><h3>Animation production workspace</h3><p>Our next development stage will add frame management, character movement, storyboards, camera direction and AI animation generation.</p></div>
+  </section>
+
+  <section id="audio" class="workspace">
+    <h1>Voice & Sound</h1>
+    <div class="card"><div class="emoji">🎙️</div><h3>Audio production workspace</h3><p>Voice acting, dialogue, lip-sync, background music and sound effects will be connected here.</p></div>
+  </section>
+
+  <section id="projects" class="workspace">
+    <h1>My Projects</h1>
+    <div id="projectList" class="grid"></div>
+    <button class="primary" onclick="newProject()">＋ Create project</button>
+  </section>
+</main>
+</div>
+
+<script>
+let currentMode="Creative Partner";
+let projects=JSON.parse(localStorage.getItem("animeProjects")||"[]");
+
+function openPage(id,button){
+ document.querySelectorAll(".workspace").forEach(x=>x.classList.remove("show"));
+ document.getElementById(id).classList.add("show");
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+ if(button)button.classList.add("active");
+ document.getElementById("pageTitle").textContent=
+ id==="home"?"Studio Overview":id.charAt(0).toUpperCase()+id.slice(1);
+ if(id==="projects")renderProjects();
+}
+
+function setMode(button,mode){
+ currentMode=mode;
+ document.querySelectorAll(".modebar button").forEach(x=>x.classList.remove("selected"));
+ button.classList.add("selected");
+ document.getElementById("modeText").textContent=mode+" mode";
+}
+
+function sendMessage(){
+ const input=document.getElementById("chatInput");
+ const value=input.value.trim();
+ if(!value)return;
+ const messages=document.getElementById("messages");
+ const user=document.createElement("div");
+ user.className="message user";
+ user.textContent=value;
+ messages.appendChild(user);
+ const reply=document.createElement("div");
+ reply.className="message akira";
+ reply.textContent="I understand your idea. My "+currentMode+" workspace is ready. My real AI reasoning and production tools have not been connected yet. That is one of our next development steps.";
+ messages.appendChild(reply);
+ input.value="";
+ messages.scrollTop=messages.scrollHeight;
+}
+
+function newProject(){
+ const name=prompt("What is your new anime project called?");
+ if(!name||!name.trim())return;
+ projects.push({name:name.trim(),date:new Date().toLocaleDateString()});
+ localStorage.setItem("animeProjects",JSON.stringify(projects));
+ renderProjects();
+ openPage("projects");
+}
+
+function renderProjects(){
+ const list=document.getElementById("projectList");
+ list.innerHTML="";
+ projects.forEach(project=>{
+ const card=document.createElement("div");
+ card.className="card";
+ const title=document.createElement("h3");
+ title.textContent="🎬 "+project.name;
+ const date=document.createElement("p");
+ date.textContent="Created: "+project.date;
+ card.append(title,date);
+ list.appendChild(card);
+ });
+ if(!projects.length)list.innerHTML='<p class="small">No projects yet. Create your first anime!</p>';
+}
+
+function saveNote(type){
+ const data=type==="story"?
+ {type,title:document.getElementById("storyName").value,details:document.getElementById("storyIdea").value}:
+ {type,title:document.getElementById("characterName").value,age:document.getElementById("characterAge").value,details:document.getElementById("characterDetails").value};
+ let notes=JSON.parse(localStorage.getItem("animeNotes")||"[]");
+ notes.push(data);
+ localStorage.setItem("animeNotes",JSON.stringify(notes));
+ alert("Notes saved on this device!");
+}
+renderProjects();
+</script>
+</body>
+</html>
+  
