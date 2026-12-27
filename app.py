@@ -58,7 +58,7 @@ def chat():
             return jsonify({"error": "AI key is not configured."}), 500
 
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents=message,
             config=types.GenerateContentConfig(
                 system_instruction=AKIRA_INSTRUCTIONS
