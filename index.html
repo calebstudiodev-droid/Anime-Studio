@@ -7,9 +7,8 @@
 <title>Anime Studio | AKIRA</title>
 <style>
 :root{
---bg:#090914;--panel:#121225;--panel2:#191930;
---purple:#9865ff;--text:#f5f1ff;--muted:#9b96b5;
---border:#292642;
+--bg:#090914;--panel:#121225;--purple:#9865ff;
+--text:#f5f1ff;--muted:#9b96b5;--border:#292642;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
@@ -229,17 +228,39 @@ h1{font-size:clamp(26px,5vw,40px);margin:12px 0}
 </main>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Load Supabase using its UMD browser bundle -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 const API_URL="https://akira-anime-studio.onrender.com";
 const SUPABASE_URL="https://zdwtsrcgvchetbekgslm.supabase.co";
 const SUPABASE_KEY="sb_publishable_BP_y7EePRLmIyspznE35vg_8j9Hyv_h";
 
-const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
+let supabaseClient=null;
 let currentMode="Creative Partner";
-let projects=JSON.parse(localStorage.getItem("animeProjects")||"[]");
 let currentUser=null;
+let projects=[];
+
+try{
+if(!window.supabase||!window.supabase.createClient){
+throw new Error("Supabase library did not load. Check your internet connection and refresh.");
+}
+supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+}catch(error){
+console.error("Supabase initialization error:",error);
+window.addEventListener("DOMContentLoaded",()=>{
+const message=document.getElementById("authMessage");
+if(message)message.textContent=error.message;
+const status=document.getElementById("connectionStatus");
+if(status)status.textContent="● Supabase unavailable";
+});
+}
+
+try{
+projects=JSON.parse(localStorage.getItem("animeProjects")||"[]");
+if(!Array.isArray(projects))projects=[];
+}catch(error){
+projects=[];
+}
 
 function openPage(id,button){
 document.querySelectorAll(".workspace").forEach(x=>x.classList.remove("show"));
@@ -258,16 +279,27 @@ document.getElementById("modeText").textContent=mode+" mode";
 }
 
 function showAuthMessage(message){
-document.getElementById("authMessage").textContent=message;
+const element=document.getElementById("authMessage");
+if(element)element.textContent=message;
+}
+
+function checkSupabase(){
+if(!supabaseClient){
+showAuthMessage("Supabase did not load. Refresh the page and check your connection.");
+return false;
+}
+return true;
 }
 
 async function signUp(){
+if(!checkSupabase())return;
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 if(!email||!password)return showAuthMessage("Enter your email and password.");
 if(password.length<6)return showAuthMessage("Your password must be at least 6 characters.");
 showAuthMessage("Creating your account...");
-const {data,error}=await supabase.auth.signUp({email,password});
+try{
+const {data,error}=await supabaseClient.auth.signUp({email,password});
 if(error)return showAuthMessage(error.message);
 if(data.session){
 await updateAuthUI(data.session.user);
@@ -275,21 +307,30 @@ showAuthMessage("Account created successfully!");
 }else{
 showAuthMessage("Account created. Check your email to confirm, then log in.");
 }
+}catch(error){
+showAuthMessage("Signup error: "+error.message);
+}
 }
 
 async function signIn(){
+if(!checkSupabase())return;
 const email=document.getElementById("email").value.trim();
 const password=document.getElementById("password").value;
 if(!email||!password)return showAuthMessage("Enter your email and password.");
 showAuthMessage("Logging in...");
-const {data,error}=await supabase.auth.signInWithPassword({email,password});
+try{
+const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
 if(error)return showAuthMessage(error.message);
 await updateAuthUI(data.user);
 showAuthMessage("Welcome back!");
+}catch(error){
+showAuthMessage("Login error: "+error.message);
+}
 }
 
 async function signOut(){
-const {error}=await supabase.auth.signOut();
+if(!checkSupabase())return;
+const {error}=await supabaseClient.auth.signOut();
 if(error)return alert(error.message);
 currentUser=null;
 document.getElementById("authPanel").classList.remove("hidden");
@@ -306,7 +347,9 @@ document.getElementById("connectionStatus").textContent="● Account connected";
 }
 
 async function getAccessToken(){
-const {data}=await supabase.auth.getSession();
+if(!checkSupabase())return null;
+const {data,error}=await supabaseClient.auth.getSession();
+if(error)throw error;
 return data.session?.access_token||null;
 }
 
@@ -321,10 +364,10 @@ const value=input.value.trim();
 if(!value)return;
 
 const messages=document.getElementById("messages");
-const user=document.createElement("div");
-user.className="message user";
-user.textContent=value;
-messages.appendChild(user);
+const userMessage=document.createElement("div");
+userMessage.className="message user";
+userMessage.textContent=value;
+messages.appendChild(userMessage);
 
 input.value="";
 input.disabled=true;
@@ -351,7 +394,6 @@ body:JSON.stringify({
 message:"[Current mode: "+currentMode+"]\n\n"+value
 })
 });
-
 const data=await response.json();
 if(!response.ok)throw new Error(data.error||"The AI server returned an error.");
 reply.textContent=data.reply||"AKIRA couldn't generate a response.";
@@ -360,7 +402,6 @@ document.getElementById("connectionStatus").textContent="● AKIRA connected";
 reply.textContent="I couldn't reach the AI service. "+error.message;
 document.getElementById("connectionStatus").textContent="● Connection problem";
 }
-
 input.disabled=false;
 button.disabled=false;
 button.textContent="Send";
@@ -392,7 +433,10 @@ card.append(title,date);
 list.appendChild(card);
 });
 if(!projects.length){
-list.innerHTML='<p class="small">No projects yet. Create your first project!</p>';
+const empty=document.createElement("p");
+empty.className="small";
+empty.textContent="No projects yet. Create your first project!";
+list.appendChild(empty);
 }
 }
 
@@ -401,35 +445,29 @@ if(!currentUser)return alert("Please log in first.");
 const data=type==="story"?
 {type,title:document.getElementById("storyName").value,details:document.getElementById("storyIdea").value}:
 {type,title:document.getElementById("characterName").value,age:document.getElementById("characterAge").value,details:document.getElementById("characterDetails").value};
-let notes=JSON.parse(localStorage.getItem("animeNotes")||"[]");
+let notes=[];
+try{notes=JSON.parse(localStorage.getItem("animeNotes")||"[]");}catch(error){}
+if(!Array.isArray(notes))notes=[];
 notes.push(data);
 localStorage.setItem("animeNotes",JSON.stringify(notes));
 alert("Notes saved on this device!");
 }
 
 async function initializeAuth(){
-const {data,error}=await supabase.auth.getSession();
-if(error){
-showAuthMessage(error.message);
-return;
-}
-if(data.session){
-await updateAuthUI(data.session.user);
+if(!checkSupabase())return;
+try{
+const {data,error}=await supabaseClient.auth.getSession();
+if(error)throw error;
+if(data.session)await updateAuthUI(data.session.user);
+}catch(error){
+showAuthMessage("Session error: "+error.message);
 }
 }
 
-supabase.auth.onAuthStateChange((event,session)=>{
+if(supabaseClient){
+supabaseClient.auth.onAuthStateChange((event,session)=>{
 if(session){
 updateAuthUI(session.user);
 }else{
 currentUser=null;
-document.getElementById("authPanel").classList.remove("hidden");
-document.getElementById("accountBar").classList.add("hidden");
-}
-});
-
-renderProjects();
-initializeAuth();
-</script>
-</body>
-</html>
+document.getElementById("auth
