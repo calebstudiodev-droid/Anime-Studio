@@ -57,6 +57,11 @@ h1{font-size:clamp(26px,5vw,40px);margin:12px 0}
 .modebar button{font-size:12px}
 .modebar button.selected{background:#50318a;border-color:#9865ff}
 .field{display:block;width:100%;padding:13px;background:#0c0c19;border:1px solid var(--border);border-radius:9px;color:white;margin:12px 0}
+.auth-panel{max-width:520px;margin:25px auto;background:var(--panel);border:1px solid var(--border);padding:20px;border-radius:15px}
+.auth-panel h2{margin-top:0}
+.auth-panel input{width:100%}
+.auth-panel button{margin-top:8px}
+.hidden{display:none!important}
 @media(max-width:850px){
 .sidebar{width:190px}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -81,13 +86,11 @@ h1{font-size:clamp(26px,5vw,40px);margin:12px 0}
 </head>
 <body>
 <div class="app">
-
 <aside class="sidebar">
 <div>
 <div class="brand">ANIME <span>STUDIO</span></div>
-<div class="small">YOUR PERSONAL ANIME PRODUCTION HOUSE</div>
+<div class="small">YOUR PERSONAL CREATIVE PRODUCTION HOUSE</div>
 </div>
-
 <div>
 <div class="section-label">MAIN STUDIO</div>
 <nav class="nav">
@@ -96,11 +99,12 @@ h1{font-size:clamp(26px,5vw,40px);margin:12px 0}
 <button onclick="openPage('story',this)">▤ Story Lab</button>
 <button onclick="openPage('character',this)">♙ Character Lab</button>
 <button onclick="openPage('animation',this)">▶ Animation Lab</button>
+<button onclick="openPage('manga',this)">📖 Manga Lab</button>
+<button onclick="openPage('comics',this)">💥 Comics Lab</button>
 <button onclick="openPage('audio',this)">♫ Voice & Sound</button>
 <button onclick="openPage('projects',this)">▣ My Projects</button>
 </nav>
 </div>
-
 <div class="profile">
 <div style="display:flex;gap:10px;align-items:center">
 <div class="avatar">A</div>
@@ -115,25 +119,41 @@ h1{font-size:clamp(26px,5vw,40px);margin:12px 0}
 <div class="status" id="connectionStatus">● Studio ready</div>
 </div>
 
-<section id="home" class="workspace show">
-<div class="hero">
-<div class="eyebrow">YOUR AI ANIME PRODUCTION PARTNER</div>
-<h1>Welcome to Anime Studio.</h1>
-<p>Meet AKIRA, your personal anime director, creative partner and teacher. Imagine your anime. AKIRA helps you bring it to life.</p>
-<div class="actions">
-<button class="primary" onclick="openPage('director')">Talk to AKIRA ✦</button>
-<button class="secondary" onclick="newProject()">＋ New anime project</button>
-</div>
+<div id="authPanel" class="auth-panel">
+<h2>Welcome to Anime Studio</h2>
+<p class="small">Create an account or log in to access AKIRA.</p>
+<input class="field" id="email" type="email" placeholder="Your email address">
+<input class="field" id="password" type="password" placeholder="Password (at least 6 characters)">
+<button class="primary" onclick="signUp()">Create account</button>
+<button class="secondary" onclick="signIn()">Log in</button>
+<p class="small" id="authMessage">Your projects and memories will be connected to your account.</p>
 </div>
 
+<div id="accountBar" class="hidden" style="margin-top:15px">
+<span class="small" id="accountEmail"></span>
+<button class="secondary" onclick="signOut()">Log out</button>
+</div>
+
+<section id="home" class="workspace show">
+<div class="hero">
+<div class="eyebrow">YOUR AI CREATIVE PRODUCTION PARTNER</div>
+<h1>Welcome to Anime Studio.</h1>
+<p>Meet AKIRA, your personal anime director, creative partner and teacher. Create anime, manga and comics. Bring your imagination to life.</p>
+<div class="actions">
+<button class="primary" onclick="openPage('director')">Talk to AKIRA ✦</button>
+<button class="secondary" onclick="newProject()">＋ New project</button>
+</div>
+</div>
 <h2 class="heading">Production departments</h2>
 <div class="grid">
-<div class="card"><div class="emoji">✦</div><h3>AI Director</h3><p>Discuss ideas and plan anime productions.</p><button onclick="openPage('director')">Open department →</button></div>
+<div class="card"><div class="emoji">✦</div><h3>AI Director</h3><p>Discuss ideas and plan productions.</p><button onclick="openPage('director')">Open department →</button></div>
 <div class="card"><div class="emoji">📖</div><h3>Story Lab</h3><p>Develop plots, scripts and dialogue.</p><button onclick="openPage('story')">Open department →</button></div>
 <div class="card"><div class="emoji">🎭</div><h3>Character Lab</h3><p>Design characters and their powers.</p><button onclick="openPage('character')">Open department →</button></div>
 <div class="card"><div class="emoji">🎬</div><h3>Animation Lab</h3><p>Plan scenes, frames and movement.</p><button onclick="openPage('animation')">Open department →</button></div>
+<div class="card"><div class="emoji">📚</div><h3>Manga Lab</h3><p>Develop manga chapters and panels.</p><button onclick="openPage('manga')">Open department →</button></div>
+<div class="card"><div class="emoji">💥</div><h3>Comics Lab</h3><p>Create comic stories and pages.</p><button onclick="openPage('comics')">Open department →</button></div>
 <div class="card"><div class="emoji">🎧</div><h3>Voice & Sound</h3><p>Plan voices, music and sound effects.</p><button onclick="openPage('audio')">Open department →</button></div>
-<div class="card"><div class="emoji">📁</div><h3>My Projects</h3><p>Organize your anime projects.</p><button onclick="openPage('projects')">Open department →</button></div>
+<div class="card"><div class="emoji">📁</div><h3>My Projects</h3><p>Organize your creative projects.</p><button onclick="openPage('projects')">Open department →</button></div>
 </div>
 </section>
 
@@ -143,23 +163,19 @@ h1{font-size:clamp(26px,5vw,40px);margin:12px 0}
 <h1>AKIRA KUROSAWA</h1>
 <p>Your creative partner. Your anime teacher. Your production director.</p>
 </div>
-
 <div class="modebar">
 <button class="secondary selected" onclick="setMode(this,'Creative Partner')">Creative Partner</button>
 <button class="secondary" onclick="setMode(this,'Director')">Director</button>
 <button class="secondary" onclick="setMode(this,'Teacher')">Teacher</button>
 </div>
-
 <div class="chat">
 <div class="chat-head">
 <div class="avatar">A</div>
 <div><b>AKIRA KUROSAWA</b><div class="small" id="modeText">Creative Partner mode</div></div>
 </div>
-
 <div class="chat-body" id="messages">
-<div class="message akira">Welcome to our studio. I'm AKIRA, your anime production partner. Tell me what you want to create, or ask me to teach you. We'll develop your ideas together.</div>
+<div class="message akira">Welcome to our studio. I'm AKIRA, your creative production partner. Tell me what you want to create, or ask me to teach you.</div>
 </div>
-
 <div class="chat-input">
 <input id="chatInput" placeholder="Talk to AKIRA..." onkeydown="if(event.key==='Enter')sendMessage()">
 <button class="primary" id="sendButton" onclick="sendMessage()">Send</button>
@@ -170,15 +186,15 @@ h1{font-size:clamp(26px,5vw,40px);margin:12px 0}
 
 <section id="story" class="workspace">
 <h1>Story Lab</h1>
-<p class="small">Develop your anime universe.</p>
-<input class="field" id="storyName" placeholder="Anime title">
-<textarea class="field" id="storyIdea" rows="5" placeholder="Describe your anime idea..."></textarea>
+<p class="small">Develop your anime, manga and comic universes.</p>
+<input class="field" id="storyName" placeholder="Story title">
+<textarea class="field" id="storyIdea" rows="5" placeholder="Describe your story idea..."></textarea>
 <button class="primary" onclick="saveNote('story')">Save story notes</button>
 </section>
 
 <section id="character" class="workspace">
 <h1>Character Lab</h1>
-<p class="small">Build memorable anime characters.</p>
+<p class="small">Build memorable characters.</p>
 <input class="field" id="characterName" placeholder="Character name">
 <input class="field" id="characterAge" placeholder="Character age">
 <textarea class="field" id="characterDetails" rows="5" placeholder="Appearance, personality, powers and abilities..."></textarea>
@@ -187,7 +203,17 @@ h1{font-size:clamp(26px,5vw,40px);margin:12px 0}
 
 <section id="animation" class="workspace">
 <h1>Animation Lab</h1>
-<div class="card"><div class="emoji">🎞️</div><h3>Animation production workspace</h3><p>Frame management, storyboards, camera direction and AI animation generation will be developed here.</p></div>
+<div class="card"><div class="emoji">🎞️</div><h3>Animation production workspace</h3><p>Frame management, storyboards, camera direction and animation tools will be developed here.</p></div>
+</section>
+
+<section id="manga" class="workspace">
+<h1>Manga Lab</h1>
+<div class="card"><div class="emoji">📖</div><h3>Manga creation workspace</h3><p>Plan manga stories, chapters, page layouts, panels, characters and dialogue. Manga creation tools will be developed here.</p></div>
+</section>
+
+<section id="comics" class="workspace">
+<h1>Comics Lab</h1>
+<div class="card"><div class="emoji">💥</div><h3>Comic creation workspace</h3><p>Develop comic books, superhero stories, panels, pages, speech bubbles and characters. Comic creation tools will be developed here.</p></div>
 </section>
 
 <section id="audio" class="workspace">
@@ -200,14 +226,20 @@ h1{font-size:clamp(26px,5vw,40px);margin:12px 0}
 <div id="projectList" class="grid"></div>
 <button class="primary" onclick="newProject()">＋ Create project</button>
 </section>
-
 </main>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const API_URL="https://akira-anime-studio.onrender.com";
+const SUPABASE_URL="https://zdwtsrcgvchetbekgslm.supabase.co";
+const SUPABASE_KEY="sb_publishable_BP_y7EePRLmIyspznE35vg_8j9Hyv_h";
+
+const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let currentMode="Creative Partner";
 let projects=JSON.parse(localStorage.getItem("animeProjects")||"[]");
+let currentUser=null;
 
 function openPage(id,button){
 document.querySelectorAll(".workspace").forEach(x=>x.classList.remove("show"));
@@ -225,14 +257,70 @@ button.classList.add("selected");
 document.getElementById("modeText").textContent=mode+" mode";
 }
 
+function showAuthMessage(message){
+document.getElementById("authMessage").textContent=message;
+}
+
+async function signUp(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+if(!email||!password)return showAuthMessage("Enter your email and password.");
+if(password.length<6)return showAuthMessage("Your password must be at least 6 characters.");
+showAuthMessage("Creating your account...");
+const {data,error}=await supabase.auth.signUp({email,password});
+if(error)return showAuthMessage(error.message);
+if(data.session){
+await updateAuthUI(data.session.user);
+showAuthMessage("Account created successfully!");
+}else{
+showAuthMessage("Account created. Check your email to confirm, then log in.");
+}
+}
+
+async function signIn(){
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+if(!email||!password)return showAuthMessage("Enter your email and password.");
+showAuthMessage("Logging in...");
+const {data,error}=await supabase.auth.signInWithPassword({email,password});
+if(error)return showAuthMessage(error.message);
+await updateAuthUI(data.user);
+showAuthMessage("Welcome back!");
+}
+
+async function signOut(){
+const {error}=await supabase.auth.signOut();
+if(error)return alert(error.message);
+currentUser=null;
+document.getElementById("authPanel").classList.remove("hidden");
+document.getElementById("accountBar").classList.add("hidden");
+document.getElementById("connectionStatus").textContent="● Logged out";
+}
+
+async function updateAuthUI(user){
+currentUser=user;
+document.getElementById("authPanel").classList.add("hidden");
+document.getElementById("accountBar").classList.remove("hidden");
+document.getElementById("accountEmail").textContent="Logged in: "+user.email;
+document.getElementById("connectionStatus").textContent="● Account connected";
+}
+
+async function getAccessToken(){
+const {data}=await supabase.auth.getSession();
+return data.session?.access_token||null;
+}
+
 async function sendMessage(){
+if(!currentUser){
+alert("Please log in first.");
+return;
+}
 const input=document.getElementById("chatInput");
 const button=document.getElementById("sendButton");
 const value=input.value.trim();
 if(!value)return;
 
 const messages=document.getElementById("messages");
-
 const user=document.createElement("div");
 user.className="message user";
 user.textContent=value;
@@ -250,25 +338,26 @@ messages.appendChild(reply);
 messages.scrollTop=messages.scrollHeight;
 
 try{
+const token=await getAccessToken();
+if(!token)throw new Error("Your login session has expired. Please log in again.");
+
 const response=await fetch(API_URL+"/api/chat",{
 method:"POST",
-headers:{"Content-Type":"application/json"},
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+token
+},
 body:JSON.stringify({
 message:"[Current mode: "+currentMode+"]\n\n"+value
 })
 });
 
 const data=await response.json();
-
-if(!response.ok){
-throw new Error(data.error||"The AI server returned an error.");
-}
-
+if(!response.ok)throw new Error(data.error||"The AI server returned an error.");
 reply.textContent=data.reply||"AKIRA couldn't generate a response.";
 document.getElementById("connectionStatus").textContent="● AKIRA connected";
-
 }catch(error){
-reply.textContent="I couldn't reach the AI service. "+error.message+" Please try again.";
+reply.textContent="I couldn't reach the AI service. "+error.message;
 document.getElementById("connectionStatus").textContent="● Connection problem";
 }
 
@@ -280,7 +369,8 @@ messages.scrollTop=messages.scrollHeight;
 }
 
 function newProject(){
-const name=prompt("What is your new anime project called?");
+if(!currentUser)return alert("Please log in first.");
+const name=prompt("What is your new creative project called?");
 if(!name||!name.trim())return;
 projects.push({name:name.trim(),date:new Date().toLocaleDateString()});
 localStorage.setItem("animeProjects",JSON.stringify(projects));
@@ -302,22 +392,44 @@ card.append(title,date);
 list.appendChild(card);
 });
 if(!projects.length){
-list.innerHTML='<p class="small">No projects yet. Create your first anime!</p>';
+list.innerHTML='<p class="small">No projects yet. Create your first project!</p>';
 }
 }
 
 function saveNote(type){
+if(!currentUser)return alert("Please log in first.");
 const data=type==="story"?
 {type,title:document.getElementById("storyName").value,details:document.getElementById("storyIdea").value}:
 {type,title:document.getElementById("characterName").value,age:document.getElementById("characterAge").value,details:document.getElementById("characterDetails").value};
-
 let notes=JSON.parse(localStorage.getItem("animeNotes")||"[]");
 notes.push(data);
 localStorage.setItem("animeNotes",JSON.stringify(notes));
 alert("Notes saved on this device!");
 }
 
+async function initializeAuth(){
+const {data,error}=await supabase.auth.getSession();
+if(error){
+showAuthMessage(error.message);
+return;
+}
+if(data.session){
+await updateAuthUI(data.session.user);
+}
+}
+
+supabase.auth.onAuthStateChange((event,session)=>{
+if(session){
+updateAuthUI(session.user);
+}else{
+currentUser=null;
+document.getElementById("authPanel").classList.remove("hidden");
+document.getElementById("accountBar").classList.add("hidden");
+}
+});
+
 renderProjects();
+initializeAuth();
 </script>
 </body>
 </html>
